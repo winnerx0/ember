@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "~/lib/supabase";
 import { ThemeToggle } from "~/components/ThemeToggle";
 import { Spinner } from "~/components/ui/spinner";
@@ -13,38 +13,30 @@ import { User } from "@supabase/supabase-js";
 export default function AuthContent() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/app";
+  const requestedPath = searchParams.get("redirectTo");
+  const redirectTo = requestedPath && (requestedPath === "/app" || requestedPath.startsWith("/app/")) && !requestedPath.includes("\\")
+    ? requestedPath
+    : "/app";
 
   useEffect(() => {
-    // Check for existing session and handle OAuth callback
     const checkSession = async () => {
-      // Check if there's a hash in the URL (OAuth callback)
-      if (window.location.hash.includes("access_token")) {
-        // Exchange the hash for a session
-        const {
-          data: { session },
-          error,
-        } = await supabase.auth.getSession();
-
-        if (session && !error) {
-          setUser(session.user);
-
-          // Clear the hash and redirect to target
-          window.history.replaceState(null, "", redirectTo);
-          window.location.href = redirectTo;
-          return;
-        }
-      } else {
-        // Check for existing session
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (session) {
-          setUser(session.user);
-        }
+      const { data: { session }, error } = await supabase.auth.getSession();
+      const isCallback = new URLSearchParams(window.location.search).has("code") ||
+        window.location.hash.includes("access_token");
+      if (session && !error && isCallback) {
+        window.location.replace(redirectTo);
+        return;
       }
-
+      if (error) setErrorMessage("Unable to complete sign-in. Please try again.");
+      setUser(session?.user ?? null);
       setLoading(false);
     };
 
@@ -60,6 +52,39 @@ export default function AuthContent() {
     return () => subscription.unsubscribe();
   }, [redirectTo]);
 
+  const handlePasswordAuth = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setErrorMessage("");
+    setMessage("");
+    try {
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { full_name: fullName.trim() },
+            emailRedirectTo: `${window.location.origin}/auth?redirectTo=${encodeURIComponent(redirectTo)}`,
+          },
+        });
+        if (error) throw error;
+        if (data.session) {
+          window.location.assign(redirectTo);
+        } else {
+          setMessage("If this email can be registered, check your inbox for a confirmation link.");
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) throw error;
+        window.location.assign(redirectTo);
+      }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Authentication failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -69,7 +94,7 @@ export default function AuthContent() {
     });
 
     if (error) {
-      console.error("Error signing in:", error.message);
+      setErrorMessage(error.message);
     }
   };
 
@@ -153,7 +178,7 @@ export default function AuthContent() {
             </p>
 
             <Link
-              href="/app"
+              href={redirectTo}
               className="block w-full py-3 rounded-xl font-medium transition-all hover:opacity-90 mb-3"
               style={{
                 background: "var(--primary)",
@@ -219,13 +244,41 @@ export default function AuthContent() {
           <section className="flex flex-col justify-center px-5 py-6 sm:px-10 sm:py-10 md:px-12 md:py-12">
             <div className="mb-6 sm:mb-8"><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-accent sm:mb-7 sm:h-12 sm:w-12"><Image src="/logo.jpg" alt="" width={34} height={34} className="rounded-lg object-cover" /></div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-primary">Welcome to Ember</p>
-              <h1 className="text-3xl font-bold tracking-tight">Sign in to continue</h1>
+              <h1 className="text-3xl font-bold tracking-tight">{mode === "signin" ? "Sign in to continue" : "Create your account"}</h1>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">Save your ERD projects and return to your schema anytime.</p>
             </div>
+            <form onSubmit={handlePasswordAuth} className="space-y-4">
+              {mode === "signup" && (
+                <div>
+                  <label htmlFor="full-name" className="mb-1.5 block text-sm font-medium">Name</label>
+                  <input id="full-name" autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)} required maxLength={100} className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm" />
+                </div>
+              )}
+              <div>
+                <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email</label>
+                <input id="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium">Password</label>
+                <input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={event => setPassword(event.target.value)} required minLength={mode === "signup" ? 6 : undefined} className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm" />
+              </div>
+              {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
+              {message && <p role="status" className="text-sm text-foreground">{message}</p>}
+              <button disabled={submitting} type="submit" className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+                {submitting ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+              </button>
+            </form>
+            <p className="my-4 text-center text-sm text-muted-foreground">
+              {mode === "signin" ? "New to Ember?" : "Already have an account?"}{" "}
+              <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMessage(""); setErrorMessage(""); }} className="font-semibold text-primary underline underline-offset-4">
+                {mode === "signin" ? "Create account" : "Sign in"}
+              </button>
+            </p>
+            <div className="mb-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
             <button
               onClick={handleGoogleSignIn}
               className="flex w-full items-center justify-center gap-3 rounded-lg border px-4 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90"
-              style={{ background: "var(--primary)", borderColor: "var(--primary)", color: "var(--primary-foreground)" }}
+              style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
             >
               <FcGoogle size={20} /> Continue with Google
             </button>
