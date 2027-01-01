@@ -127,6 +127,17 @@ export function ColumnEditor({
   );
   const [saving, setSaving] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    closeButtonRef.current?.focus();
+    return () => {
+      if (previousFocus instanceof HTMLElement && previousFocus.getClientRects().length) {
+        previousFocus.focus();
+      }
+    };
+  }, []);
 
   // Auto-save and close when clicking outside the panel
   const handleSaveRef = useRef<() => Promise<void>>(async () => {});
@@ -243,14 +254,16 @@ export function ColumnEditor({
   };
 
   return (
-    <div ref={containerRef} className="fixed right-0 top-0 bottom-0 w-96 z-40 flex flex-col overflow-hidden border-l border-border bg-card shadow-2xl">
+    <div ref={containerRef} className="fixed right-0 top-0 bottom-0 w-full max-w-96 z-40 flex flex-col overflow-hidden border-l border-border bg-card shadow-2xl">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-border">
         <h3 className="font-bold text-base text-card-foreground">Edit Table</h3>
         <Button
-          variant={"ghost"}
+          ref={closeButtonRef}
+          variant="ghost"
+          aria-label="Close table editor"
           onClick={onClose}
-          className="p-1.5 rounded-full transition-all hover:bg-accent size-8 text-muted-foreground"
+          className="size-11 rounded-lg text-muted-foreground hover:bg-accent"
         >
           ✕
         </Button>

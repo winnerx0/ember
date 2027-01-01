@@ -205,38 +205,31 @@ export default function AuthContent() {
       </header>
 
       {/* Main content */}
-      <main className="flex-1 flex items-center justify-center px-4">
-        <div className="w-full max-w-sm rounded-2xl p-8 text-center">
-          {/* Logo */}
-          <Image
-            src="/logo.jpg"
-            alt="Ember Logo"
-            width={64}
-            height={64}
-            className="rounded-2xl object-cover mx-auto mb-6"
-          />
-
-          <h1 className="text-2xl font-bold mb-2">Welcome to Ember</h1>
-          <p
-            className="text-sm mb-8"
-            style={{ color: "var(--muted-foreground)" }}
-          >
-            Sign in to save and manage your ERD projects
-          </p>
-
-          {/* Google Sign In */}
-          <button
-            onClick={handleGoogleSignIn}
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl font-medium transition-all hover:opacity-90 border mb-4"
-            style={{
-              background: "var(--primary)",
-              borderColor: "var(--primary)",
-              color: "var(--primary-foreground)",
-            }}
-          >
-            <FcGoogle size={20} />
-            Sign in with Google
-          </button>
+      <main className="flex flex-1 items-stretch justify-center px-4 py-8 sm:px-8 sm:py-12">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-[0_28px_90px_-48px_rgba(40,25,16,.42)] md:grid-cols-[1.1fr_.9fr]">
+          <section aria-hidden="true" className="relative hidden min-h-[520px] flex-col justify-between overflow-hidden bg-black p-7 text-[#fff7ef] sm:p-10 md:flex md:p-12">
+            <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full border border-[#ff8a60]/20" />
+            <div className="absolute -right-12 -top-16 h-56 w-56 rounded-full border border-[#ff8a60]/20" />
+            <div className="relative"><span className="text-[11px] font-semibold uppercase tracking-[.22em] text-[#ff9b75]">Ember / Schema studio</span>
+              <h1 className="mt-12 max-w-md text-5xl font-black leading-[.92] tracking-[-.06em] sm:text-6xl">Give your<br/><span className="text-[#ff9b75]">data shape.</span></h1>
+              <p className="mt-6 max-w-sm text-sm leading-6 text-[#d0c0b5]">A thoughtful workspace for mapping PostgreSQL tables, relationships, and the ideas behind them.</p>
+            </div>
+            <div className="relative mt-12 flex items-center gap-3 border-t border-white/15 pt-5 text-xs text-[#d0c0b5]"><span className="h-2 w-2 rounded-full bg-[#ff9b75]"/>Your next schema starts here</div>
+          </section>
+          <section className="flex flex-col justify-center px-5 py-6 sm:px-10 sm:py-10 md:px-12 md:py-12">
+            <div className="mb-6 sm:mb-8"><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-accent sm:mb-7 sm:h-12 sm:w-12"><Image src="/logo.jpg" alt="" width={34} height={34} className="rounded-lg object-cover" /></div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-primary">Welcome to Ember</p>
+              <h1 className="text-3xl font-bold tracking-tight">Sign in to continue</h1>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">Save your ERD projects and return to your schema anytime.</p>
+            </div>
+            <button
+              onClick={handleGoogleSignIn}
+              className="flex w-full items-center justify-center gap-3 rounded-lg border px-4 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90"
+              style={{ background: "var(--primary)", borderColor: "var(--primary)", color: "var(--primary-foreground)" }}
+            >
+              <FcGoogle size={20} /> Continue with Google
+            </button>
+          </section>
         </div>
       </main>
     </div>

@@ -82,7 +82,9 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
     tableName: string;
   }>({ isOpen: false, tableId: null, tableName: "" });
   const [user, setUser] = useState<any>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { setSidebarOpen(window.innerWidth >= 640); }, []);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const syncTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const colorIdx = useRef(0);
@@ -1713,15 +1715,15 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="relative flex h-[100dvh] min-h-0 overflow-hidden bg-background">
       {/* Left sidebar */}
       <div
         className={clsx(
-          "shrink-0 flex flex-col border-r bg-card border-border transition-all duration-300",
+          "z-20 shrink-0 flex flex-col border-r bg-card border-border transition-all duration-300 max-sm:absolute max-sm:inset-y-0 max-sm:left-0 max-sm:shadow-2xl",
           sidebarOpen ? "w-56" : "w-0 border-r-0",
         )}
       >
-        <div className={clsx("w-56", !sidebarOpen && "hidden")}>
+        <div id="table-rail" className={clsx("w-56 h-full flex flex-col", !sidebarOpen && "hidden")}>
           {/* Logo */}
           <div className="px-4 py-3 border-b flex items-center justify-between border-border">
             <Link
@@ -1742,9 +1744,12 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
             <div className="flex items-center gap-2">
               <ThemeToggle />
               <button
-                onClick={() => setSidebarOpen(false)}
-                className="p-1 hover:bg-accent rounded transition-colors"
+                onClick={() => { setSidebarOpen(false); requestAnimationFrame(() => sidebarToggleRef.current?.focus()); }}
+                className="h-11 w-11 inline-flex items-center justify-center hover:bg-accent rounded transition-colors"
                 title="Close sidebar"
+                aria-label="Close table sidebar"
+                aria-expanded={sidebarOpen}
+                aria-controls="table-rail"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -1780,7 +1785,7 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
           </div>
 
           {/* Tables list */}
-          <div className="flex-1 overflow-y-auto p-3">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <div className="flex items-center justify-between mb-2">
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
                 Tables ({nodes.length})
@@ -1800,8 +1805,13 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
                     )}
                   >
                     <button
-                      onClick={() => setSelectedTableId(n.id)}
-                      className="flex-1 flex items-center gap-2 px-2.5 py-2 text-left"
+                      onClick={() => {
+                        setSelectedTableId(n.id);
+                        if (window.innerWidth < 640) {
+                          setSidebarOpen(false);
+                        }
+                      }}
+                      className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2.5 text-left"
                     >
                       <div
                         className="w-2 h-2 rounded-full shrink-0"
@@ -1819,8 +1829,9 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
                         e.stopPropagation();
                         handleDeleteTable(n.id);
                       }}
-                      className="px-2 py-2 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 hover:text-red-300"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"
                       title="Delete table"
+                      aria-label={`Delete table ${d.name}`}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1889,7 +1900,7 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
           </div>
 
           {/* Bottom actions */}
-          <div className="p-3 border-t space-y-2 border-border mt-auto absolute bottom-0">
+          <div className="p-3 border-t space-y-2 border-border mt-auto">
             <Button
               onClick={handleAutoLayout}
               variant="outline"
@@ -1909,83 +1920,39 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
         </div>
       </div>
 
-      {/* Open sidebar button - shows when sidebar is closed */}
-      {!sidebarOpen && (
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="fixed top-16 left-4 z-20 p-2 rounded-lg bg-card border border-border shadow-lg hover:bg-accent transition-colors"
-          title="Open sidebar"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="3" x2="21" y1="6" y2="6" />
-            <line x1="3" x2="21" y1="12" y2="12" />
-            <line x1="3" x2="21" y1="18" y2="18" />
-          </svg>
-        </button>
-      )}
-
       {/* Canvas */}
-      <div className="flex-1 relative">
-        {/* Top bar */}
-        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-4 py-2.5 border-b bg-card/80 backdrop-blur-md border-border">
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span>{nodes.length} tables</span>
-            <span>·</span>
-            <span>{edges.length} relationships</span>
+      <div className="min-w-0 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <header className="relative z-10 border-b border-border bg-card px-3 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-1 basis-52 items-center gap-2 sm:gap-3">
+              <button ref={sidebarToggleRef} onClick={() => setSidebarOpen((open) => !open)} className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-border hover:bg-accent" aria-label={sidebarOpen ? "Close table sidebar" : "Open table sidebar"} aria-expanded={sidebarOpen} aria-controls="table-rail">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground"><Link href="/app" className="hover:text-foreground">Projects</Link><span>/</span><span className="truncate text-foreground font-semibold">{project.name}</span></div>
+                <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground"><span>{nodes.length} tables</span><span>·</span><span>{edges.length} relationships</span></div>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              <Button variant="ghost" size="sm" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo" className="h-11 w-11 p-0 text-muted-foreground">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              </Button>
+              <Button variant="ghost" size="sm" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)" aria-label="Redo" className="h-11 w-11 p-0 text-muted-foreground">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+              </Button>
+              <Button onClick={() => setShowExport(true)} size="sm" className="h-11 px-3 sm:px-4">Export SQL</Button>
+              <UserMenu user={user} />
+            </div>
           </div>
+          {saving && (
+            <p role="status" className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span aria-hidden="true" className="size-3 animate-spin rounded-full border border-border border-t-primary" />
+              Saving…
+            </p>
+          )}
+        </header>
 
-          {/* Undo / Redo — top center */}
-          <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={undo}
-              disabled={!canUndo}
-              title="Undo (Ctrl+Z)"
-              className="h-7 w-7 p-0 text-muted-foreground"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
-              </svg>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={redo}
-              disabled={!canRedo}
-              title="Redo (Ctrl+Y)"
-              className="h-7 w-7 p-0 text-muted-foreground"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 7v6h-6" /><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" />
-              </svg>
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {saving && (
-              <span className="text-xs flex items-center gap-1.5 text-muted-foreground">
-                <div className="w-3 h-3 border rounded-full animate-spin border-border border-t-primary" />
-                Saving...
-              </span>
-            )}
-            <span className="text-xs hidden sm:inline text-muted-foreground">
-              Drag from owner → child to connect
-            </span>
-
-            <UserMenu user={user} />
-          </div>
-        </div>
+        <div className="relative min-h-0 flex-1 overflow-hidden">
 
         <ReactFlow
           nodes={nodesWithHandlers}
@@ -2003,22 +1970,22 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
             type: "relationship",
             animated: false,
           }}
-          style={{ paddingTop: 44 }}
+          style={{ width: "100%", height: "100%" }}
         >
           <Background
             variant={BackgroundVariant.Dots}
-            gap={24}
-            size={1}
+            gap={20}
+            size={1.2}
             style={{ backgroundColor: "var(--background)" }}
           />
           <Controls position="bottom-right" style={{ bottom: 16, right: 16 }} />
           <MiniMap
             position="bottom-left"
-            style={{ bottom: 16, left: 16 }}
+            style={{ bottom: 12, left: 12, width: 112, height: 76 }}
             nodeColor={(n) =>
               (n.data as TableNodeData).color || "var(--primary)"
             }
-            maskColor="rgba(0,0,0,0.6)"
+            maskColor="color-mix(in srgb, var(--background) 70%, transparent)"
           />
         </ReactFlow>
 
@@ -2026,7 +1993,7 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
         {nodes.length === 0 && (
           <div
             className="absolute inset-0 flex items-center justify-center pointer-events-none"
-            style={{ paddingTop: 44 }}
+            style={{ paddingTop: 0 }}
           >
             <div className="text-center">
               <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 border bg-accent border-border">
@@ -2041,6 +2008,7 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Column editor panel */}
@@ -2065,7 +2033,12 @@ function ERDCanvas({ params }: { params: { projectId: string } }) {
             };
           })}
           onSave={handleSaveTable}
-          onClose={() => setSelectedTableId(null)}
+          onClose={() => {
+            setSelectedTableId(null);
+            if (window.innerWidth < 640) {
+              requestAnimationFrame(() => sidebarToggleRef.current?.focus());
+            }
+          }}
         />
       )}
 

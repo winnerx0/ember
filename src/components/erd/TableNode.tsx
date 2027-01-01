@@ -68,17 +68,17 @@ export const TableNode = memo(({ data, selected }: NodeProps) => {
       className={cn(
         "rounded-xl overflow-hidden transition-all duration-200 border min-w-[220px] max-w-[280px] bg-card",
         selected
-          ? "shadow-[0_0_0_2px_rgba(var(--primary-rgb),0.4),0_8px_32px_rgba(0,0,0,0.4)]"
+          ? "shadow-[0_8px_28px_rgba(40,24,18,0.16)] ring-2 ring-primary/50"
           : hovered
             ? "shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
-            : "shadow-[0_2px_8px_rgba(0,0,0,0.2)]",
+          : "shadow-[0_3px_12px_rgba(40,24,18,0.12)]",
       )}
       style={{
         borderColor: selected
-          ? color
+          ? `color-mix(in srgb, ${color} 72%, var(--border))`
           : hovered
-            ? color + "60"
-            : "var(--border)",
+            ? `color-mix(in srgb, ${color} 55%, transparent)`
+          : "var(--border)",
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -87,17 +87,17 @@ export const TableNode = memo(({ data, selected }: NodeProps) => {
       <div
         className="flex items-center gap-2 px-3 py-2.5"
         style={{
-          background: `linear-gradient(135deg, ${color}20, ${color}08)`,
-          borderBottom: `1px solid ${color}25`,
+          background: `linear-gradient(135deg, color-mix(in srgb, ${color} 15%, var(--card)), color-mix(in srgb, ${color} 5%, var(--card)))`,
+          borderBottom: `1px solid color-mix(in srgb, ${color} 28%, var(--border))`,
         }}
       >
         <div
           className="w-2.5 h-2.5 rounded-full shrink-0"
-          style={{ background: color, boxShadow: `0 0 6px ${color}80` }}
+          style={{ background: color, boxShadow: `0 0 6px color-mix(in srgb, ${color} 55%, transparent)` }}
         />
         <span
-          className="font-bold text-sm flex-1 truncate"
-          style={{ color: color }}
+          className="font-mono font-bold text-[13px] flex-1 truncate tracking-tight"
+          style={{ color: "var(--foreground)" }}
         >
           {name}
         </span>
@@ -117,20 +117,20 @@ export const TableNode = memo(({ data, selected }: NodeProps) => {
             return (
               <div
                 key={col.id}
-                className="relative table-node-column group/col"
+                className="relative table-node-column group/col font-mono"
               >
                 {/* PK / FK / UQ badge */}
                 <div className="w-6 shrink-0 flex items-center justify-center">
                   {col.isPrimary ? (
-                    <span className="text-yellow-400 text-[9px] font-black">
+                    <span className="text-primary text-[9px] font-black">
                       PK
                     </span>
                   ) : isForeignKey ? (
-                    <span className="text-blue-400 text-[9px] font-black">
+                    <span className="text-sky-700 dark:text-sky-300 text-[9px] font-black">
                       FK
                     </span>
                   ) : col.isUnique ? (
-                    <span className="text-purple-400 text-[9px] font-bold">
+                    <span className="text-violet-700 dark:text-violet-300 text-[9px] font-bold">
                       UQ
                     </span>
                   ) : (
@@ -144,7 +144,7 @@ export const TableNode = memo(({ data, selected }: NodeProps) => {
                 </span>
 
                 {/* Column name */}
-                <span className="flex-1 text-xs truncate text-card-foreground">
+                <span className="min-w-0 flex-1 text-xs truncate text-card-foreground">
                   {col.name}
                 </span>
 
