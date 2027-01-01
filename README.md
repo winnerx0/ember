@@ -56,9 +56,13 @@ REDIS_URL=redis://username:password@localhost:6379
 ```
 
 4. Set up your Supabase database:
-   - Create a new project in Supabase
-   - Run the SQL schema from `supabase/schema.sql` in the SQL editor
-   - Enable Realtime for the tables: `erd_projects`, `erd_tables`, `erd_columns`, `erd_relationships`
+   - For a new Supabase project, run [schema.sql](supabase/schema.sql) in the SQL editor.
+   - For an existing Ember installation, run only the [column and relationship migration](supabase/migrations/20260526000000_secure_erd_columns_and_relationships.sql).
+   - Enable Realtime for `erd_projects`, `erd_tables`, `erd_columns` and `erd_relationships`.
+
+   Authenticated users can access columns in their own tables. They can read a relationship only if they own both tables and both columns. Inserts and updates also require both tables to share a project and each column to belong to its declared table.
+
+   **Before syncing or exporting**, check legacy relationships and any relationships affected by moving tables or columns. Moving a parent does not revalidate existing relationships. Owners can repair or delete inconsistent rows through the database API when they own every endpoint. Until repaired, those rows can interrupt autosave or produce incorrect foreign keys. Rows spanning multiple owners require administrator review.
 
 5. Start the development server:
 ```bash
