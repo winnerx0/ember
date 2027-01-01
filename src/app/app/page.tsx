@@ -49,15 +49,14 @@ function ProjectCard({
   };
 
   return (
-    <Link
-      href={`/app/${project.id}`}
-      className="group block p-6 rounded-2xl border transition-all duration-300 hover=-translate-y-1 hover:shadow-2xl"
+    <article
+      className="group relative rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
       style={{
         background: "var(--card)",
         borderColor: "var(--border)",
       }}
     >
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between p-5 pb-0">
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg"
           style={{
@@ -75,7 +74,7 @@ function ProjectCard({
             e.stopPropagation();
             onDelete(project.id, project.name);
           }}
-          className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg transition-all"
+          className="p-2 rounded-lg transition-colors hover:bg-accent"
           style={{
             color: "var(--destructive)",
             background: "transparent",
@@ -100,6 +99,7 @@ function ProjectCard({
         </Button>
       </div>
 
+      <Link href={`/app/${project.id}`} className="block px-5 pt-4 pb-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-b-2xl">
       <h3
         className="font-bold text-base mb-1 transition-colors"
         style={{ color: "var(--card-foreground)" }}
@@ -137,7 +137,8 @@ function ProjectCard({
           {timeAgo(project.updatedAt)}
         </span>
       </div>
-    </Link>
+      </Link>
+    </article>
   );
 }
 
@@ -310,7 +311,7 @@ export default function AppDashboard() {
     <div className="min-h-screen" style={{ background: "var(--background)" }}>
       {/* Header */}
       <header
-        className="border-b px-6 py-4 flex items-center justify-between"
+        className="border-b px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between bg-card/70"
         style={{ borderColor: "var(--border)" }}
       >
         <div className="flex items-center gap-3">
@@ -342,26 +343,31 @@ export default function AppDashboard() {
         </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Button onClick={() => setShowModal(true)} size="sm">
-            + New Project
-          </Button>
           <UserMenu user={user} />
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-10">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <section className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-primary">Workspace</p>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight" style={{ color: "var(--foreground)" }}>Your projects</h1>
+            <p className="mt-2 text-sm" style={{ color: "var(--muted-foreground)" }}>Design, connect, and export your database schemas.</p>
+          </div>
+          <Button onClick={() => setShowModal(true)} size="lg" className="h-12 w-full sm:w-auto px-6 font-semibold shadow-sm">+ New Project</Button>
+        </section>
         {projects.length === 0 ? (
           /* Empty state */
-          <div className="flex flex-col items-center justify-center py-32 text-center">
+          <div className="flex flex-col items-center justify-center rounded-3xl border bg-card px-6 py-16 sm:py-20 text-center shadow-sm" style={{ borderColor: "var(--border)" }}>
             <div
-              className="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl mb-6 border"
+              className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 border"
               style={{
                 background: "var(--accent)",
                 borderColor: "var(--border)",
                 color: "var(--accent-foreground)",
               }}
             >
-              ⬡
+              <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><circle cx="12" cy="12" r="2.2"/></svg>
             </div>
             <h2
               className="text-2xl font-bold mb-3"
@@ -382,24 +388,7 @@ export default function AppDashboard() {
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h1
-                  className="text-2xl font-black"
-                  style={{ color: "var(--foreground)" }}
-                >
-                  Your Projects
-                </h1>
-                <p
-                  className="text-sm mt-1"
-                  style={{ color: "var(--muted-foreground)" }}
-                >
-                  {projects.length}{" "}
-                  {projects.length === 1 ? "project" : "projects"}
-                </p>
-              </div>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {projects.map((p) => (
                 <ProjectCard
                   key={p.id}

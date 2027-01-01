@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: "Inter", "system-ui", "sans-serif";
-  --font-mono: "JetBrains Mono", "Fira Code", "monospace";
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -68,62 +68,64 @@
 
 :root {
   --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #a93b21;
+  --primary-foreground: #fff8f2;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #2b211c;
+  --muted: #f4f4f4;
+  --muted-foreground: #595959;
+  --accent: #f2e4da;
+  --accent-foreground: #5d2b1e;
+  --destructive: #a72822;
+  --destructive-foreground: #fff8f4;
+  --border: #dedede;
+  --input: #a6978c;
+  --ring: #a93b21;
+  --chart-1: #a93b21;
+  --chart-2: #286960;
+  --chart-3: #435ca0;
+  --chart-4: #78568a;
+  --chart-5: #866015;
 
   /* Glass colors */
-  --glass-bg: oklch(1 0 0 / 70%);
-  --glass-border: oklch(1 0 0 / 20%);
+  --glass-bg: #ffffffcc;
+  --glass-border: #dedede;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --background: #000000;
+  --foreground: #f6eee6;
+  --card: #080808;
+  --card-foreground: #f6eee6;
+  --popover: #111111;
+  --popover-foreground: #f6eee6;
+  --primary: #ff8a60;
+  --primary-foreground: #2b140c;
+  --secondary: #191919;
+  --secondary-foreground: #f6eee6;
+  --muted: #161616;
+  --muted-foreground: #b3b3b3;
+  --accent: #3b2a22;
+  --accent-foreground: #ffe3d0;
+  --destructive: #ff8e82;
+  --destructive-foreground: #2e1411;
+  --border: #333333;
+  --input: #776356;
+  --ring: #ff8a60;
+  --chart-1: #ff8a60;
+  --chart-2: #81c5b5;
+  --chart-3: #9cafeb;
+  --chart-4: #d4aedc;
+  --chart-5: #edc278;
 
-  --glass-bg: oklch(0 0 0 / 50%);
-  --glass-border: oklch(1 0 0 / 10%);
+  --glass-bg: #080808db;
+  --glass-border: #333333;
 }
 
 
@@ -134,6 +136,22 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+  }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -184,9 +202,10 @@ body {
 .react-flow__node {
   cursor: default;
 }
-.react-flow__node:focus,
 .react-flow__node:focus-visible {
-  outline: none !important;
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: var(--radius);
 }
 
 .react-flow__handle {

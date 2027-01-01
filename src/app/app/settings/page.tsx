@@ -78,8 +78,8 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b px-6 py-4 flex items-center justify-between border-border">
-        <div className="flex items-center gap-3">
+      <header className="flex min-h-16 items-center justify-between gap-2 border-b border-border bg-card px-4 sm:px-8">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
             href="/"
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
@@ -91,7 +91,7 @@ export default function SettingsPage() {
               height={28}
               className="rounded-lg object-cover"
             />
-            <span className="font-bold text-sm text-foreground">Ember</span>
+            <span className="hidden text-sm font-bold text-foreground sm:inline">Ember</span>
           </Link>
           <span className="text-muted-foreground">/</span>
           <Link
@@ -103,23 +103,20 @@ export default function SettingsPage() {
           <span className="text-muted-foreground">/</span>
           <span className="text-sm font-medium text-foreground">Settings</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <ThemeToggle />
           <UserMenu user={user} showSettings={false} />
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-6 py-10">
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-16">
         <div className="mb-8">
-          <h1 className="text-3xl font-black text-foreground mb-2">Settings</h1>
-          <p className="text-muted-foreground">
-            Manage your account settings and preferences
-          </p>
+          <h1 className="mb-2 text-4xl font-semibold tracking-tight sm:text-5xl">Account settings</h1>
         </div>
 
         <div className="space-y-6">
           {/* Profile Section */}
-          <div className="rounded-lg border bg-card p-6 border-border">
+          <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
             <h2 className="text-lg font-bold mb-6 text-card-foreground">
               Profile
             </h2>
@@ -194,22 +191,14 @@ export default function SettingsPage() {
           </div>
 
           {/* Account Section */}
-          <div className="rounded-lg border bg-card p-6 border-border">
+          <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
             <h2 className="text-lg font-bold mb-4 text-card-foreground">
               Account
             </h2>
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-base font-medium">Sign Out</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Sign out of your account
-                  </p>
-                </div>
-                <Button onClick={handleSignOut} variant="outline" size="sm">
-                  Sign Out
-                </Button>
-              </div>
+              <Button onClick={handleSignOut} variant="outline" size="sm">
+                Sign out
+              </Button>
             </div>
           </div>
         </div>
