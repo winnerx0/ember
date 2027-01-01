@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { exportSQL } from "~/server/export";
 import { Button } from "~/components/ui/button";
+import { SQLPreview } from "./SQLPreview";
 import {
   Dialog,
   DialogContent,
@@ -14,21 +15,6 @@ type Props = {
   projectName: string;
   onClose: () => void;
 };
-
-function highlightSQL(sql: string): string {
-  if (!sql) return "";
-  return sql
-    .replace(
-      /\b(CREATE|TABLE|IF|NOT|EXISTS|ALTER|ADD|CONSTRAINT|FOREIGN|KEY|REFERENCES|PRIMARY|UNIQUE|DEFAULT|INDEX|ON)\b/g,
-      '<span class="sql-keyword">$1</span>',
-    )
-    .replace(
-      /\b(UUID|TEXT|VARCHAR|INTEGER|BIGINT|SMALLINT|SERIAL|BIGSERIAL|BOOLEAN|TIMESTAMP|TIMESTAMPTZ|DATE|JSON|JSONB|NUMERIC|REAL|BYTEA|CHAR)\b/g,
-      '<span class="sql-type">$1</span>',
-    )
-    .replace(/(--[^\n]*)/g, '<span class="sql-comment">$1</span>')
-    .replace(/'([^']*)'/g, "<span class=\"sql-string\">'$1'</span>");
-}
 
 export function ExportModal({ projectId, projectName, onClose }: Props) {
   const [sql, setSql] = useState<string>("");
@@ -103,10 +89,7 @@ export function ExportModal({ projectId, projectName, onClose }: Props) {
               </div>
             </div>
           ) : (
-            <pre
-              className="sql-code whitespace-pre-wrap text-foreground"
-              dangerouslySetInnerHTML={{ __html: highlightSQL(sql) }}
-            />
+            <SQLPreview sql={sql} />
           )}
         </div>
 
