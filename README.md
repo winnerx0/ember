@@ -55,12 +55,21 @@ DATABASE_URL=postgresql://username:password@localhost:5432/ember
 REDIS_URL=redis://username:password@localhost:6379
 ```
 
-4. Set up your Supabase database:
-   - For a new Supabase project, run [schema.sql](supabase/schema.sql) in the SQL editor.
-   - For an existing Ember installation, run only the [column and relationship migration](supabase/migrations/20260526000000_secure_erd_columns_and_relationships.sql).
-   - Enable Realtime for `erd_projects`, `erd_tables`, `erd_columns` and `erd_relationships`.
+4. Set up your Supabase database.
 
-   Authenticated users can access columns in their own tables. They can read a relationship only if they own both tables and both columns. Inserts and updates also require both tables to share a project and each column to belong to its declared table.
+   For a **new, empty Supabase project**, set `DATABASE_URL` in `.env.local` to its Postgres connection string and run:
+
+   ```bash
+   npm run db:migrate
+   ```
+
+   Drizzle applies the table definitions in `drizzle/0000_initial_schema.sql` and the Supabase row policies, triggers, and Realtime publication in `drizzle/0001_supabase_security.sql`. Use a database role that can create tables, reference `auth.users`, and alter `supabase_realtime`. Keep the database connection string private.
+
+   The initial migration is for empty projects. **Do not run it on an existing Ember database.** Existing installations can use the [column and relationship security migration](supabase/migrations/20260526000000_secure_erd_columns_and_relationships.sql) if needed. Review existing schema and migration history before adopting Drizzle for an existing installation.
+
+   Change the Drizzle schema in `src/db/schema.ts`, then run `npm run db:generate` to generate future table migrations. Review generated SQL and add Supabase policies and grants where needed. The app's user-facing queries continue to use the Supabase client and its row-level security.
+
+   Authenticated users can access columns in their own tables. They can read a relationship only if they own both tables and both columns. Inserts and updates also require both tables to share a project and each column to belong to its corresponding table.
 
    **Before syncing or exporting**, check legacy relationships and any relationships affected by moving tables or columns. Moving a parent does not revalidate existing relationships. Owners can repair or delete inconsistent rows through the database API when they own every endpoint. Until repaired, those rows can interrupt autosave or produce incorrect foreign keys. Rows spanning multiple owners require administrator review.
 
